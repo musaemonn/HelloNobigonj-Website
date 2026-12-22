@@ -1,5 +1,5 @@
 const SETUP_HASH = "19c914ce4f2ac98c348f68446c41ed4b31083a806dda749062e107b6b87e4f2c"; // একবার ব্যবহারযোগ্য সেটআপ লিংকের হ্যাশ
-import { DEFAULTS, INFO, CATS } from "./data.js";
+import { DEFAULTS, INFO, CATS, GROUPS } from "./data.js";
 import * as R from "./render.js";
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)",
@@ -20,7 +20,7 @@ const J = (d, status = 200, h = {}) => new Response(JSON.stringify(d), { status,
 const H = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...SEC } });
 const get = async (db, k) => (await db.prepare("SELECT v FROM settings WHERE k=?").bind(k).first())?.v;
 const put = (db, k, v) => db.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, v).run();
-async function site(db) { const v = await get(db, "site"), s = v ? JSON.parse(v) : {}; return { slides: s.slides || DEFAULTS.slides, ads: s.ads || DEFAULTS.ads, founder: { ...DEFAULTS.founder, ...s.founder }, contact: { ...DEFAULTS.contact, ...s.contact } }; }
+async function site(db) { const v = await get(db, "site"), s = v ? JSON.parse(v) : {}; return { slides: s.slides || DEFAULTS.slides, ads: s.ads || DEFAULTS.ads, boxTop: s.boxTop || DEFAULTS.boxTop, boxTile: s.boxTile || DEFAULTS.boxTile, faces: s.faces || [], events: s.events || [], founder: { ...DEFAULTS.founder, ...s.founder }, contact: { ...DEFAULTS.contact, ...s.contact } }; }
 const LIST = "SELECT id,cat,title,image,date FROM posts WHERE cat=? AND published=1 ORDER BY date DESC, id DESC LIMIT ? OFFSET ?";
 const list = async (db, cat, n, off = 0) => (await db.prepare(LIST).bind(cat, n, off).all()).results;
 const str = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -70,7 +70,12 @@ async function api(req, db, path, url) {
     if (m === "PUT") {
       const s = await site(db);
       if (Array.isArray(d.slides)) s.slides = d.slides.slice(0, 6).map(x => ({ title: str(x.title, 80), text: str(x.text, 140), image: R.safeUrl(x.image), link: R.safeUrl(x.link) })).filter(x => x.image);
-      if (Array.isArray(d.ads)) s.ads = d.ads.slice(0, 8).map(x => ({ title: str(x.title, 80), text: str(x.text, 120), image: R.safeUrl(x.image), link: x.link === "whatsapp" ? "whatsapp" : R.safeUrl(x.link), tone: str(x.tone, 8) })).filter(x => x.title || x.image);
+      const ad = x => ({ title: str(x.title, 80), text: str(x.text, 120), image: R.safeUrl(x.image), link: x.link === "whatsapp" ? "whatsapp" : R.safeUrl(x.link), tone: str(x.tone, 8) });
+      if (Array.isArray(d.ads)) s.ads = d.ads.slice(0, 8).map(ad).filter(x => x.title || x.image);
+      if (d.boxTop) s.boxTop = ad(d.boxTop);
+      if (d.boxTile) s.boxTile = ad(d.boxTile);
+      if (Array.isArray(d.faces)) s.faces = d.faces.slice(0, 100).map(x => ({ name: str(x.name, 80), role: str(x.role, 100), org: str(x.org, 120), group: GROUPS[x.group] ? x.group : "other", photo: R.safeUrl(x.photo), link: R.safeUrl(x.link), paid: !!x.paid })).filter(x => x.name);
+      if (Array.isArray(d.events)) s.events = d.events.slice(0, 20).map(x => ({ cat: CATS[x.cat] ? x.cat : "community", title: str(x.title, 140), a: str(x.a, 50), b: str(x.b, 50), sa: str(x.sa, 30), sb: str(x.sb, 30), date: /^\d{4}-\d\d-\d\d$/.test(x.date) ? x.date : R.today(), time: str(x.time, 40), place: str(x.place, 100), note: str(x.note, 500), image: R.safeUrl(x.image), link: R.safeUrl(x.link), on: !!x.on })).filter(x => x.title);
       if (d.founder) s.founder = { name: str(d.founder.name, 60), role: str(d.founder.role, 100), photo: R.safeUrl(d.founder.photo), message: str(d.founder.message, 1200) };
       if (d.contact) s.contact = { whatsapp: str(d.contact.whatsapp, 20).replace(/\D/g, ""), facebook: R.safeUrl(d.contact.facebook), youtube: R.safeUrl(d.contact.youtube) };
       await put(db, "site", JSON.stringify(s)); return J({ ok: true });
@@ -96,13 +101,14 @@ export default { async fetch(req, env) {
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /admin/\nSitemap: https://hellonabiganj.com/sitemap.xml\n");
     if (p === "/sitemap.xml") {
       const ps = (await db.prepare("SELECT id FROM posts WHERE published=1 ORDER BY id DESC LIMIT 2000").all()).results;
-      const u = ["/", "/community", "/khela", ...INFO.map(i => "/info/" + i.id), ...ps.map(x => "/post/" + x.id)];
+      const u = ["/", "/community", "/khela", "/porichiti", ...INFO.map(i => "/info/" + i.id), ...ps.map(x => "/post/" + x.id)];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>https://hellonabiganj.com${x}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml" } });
     }
     const s = await site(db);
     if (p === "/") { const [c, k] = await Promise.all([list(db, "community", 4), list(db, "sports", 4)]); return H(R.home(s, { community: c, sports: k })); }
     const cat = Object.keys(CATS).find(k => CATS[k][1] === p);
     if (cat) { const g = Math.min(500, Math.max(1, parseInt(url.searchParams.get("p")) || 1)), r = await list(db, cat, 13, (g - 1) * 12); return H(R.category(s, cat, r.slice(0, 12), g, r.length > 12)); }
+    if (p === "/porichiti") return H(R.faces(s));
     const inf = INFO.find(i => p === "/info/" + i.id); if (inf) return H(R.info(s, inf));
     const id = p.match(/^\/post\/(\d+)$/)?.[1];
     if (id) { const x = await db.prepare("SELECT * FROM posts WHERE id=? AND published=1").bind(id).first(); if (x) return H(R.post(s, x, (await list(db, x.cat, 5)).filter(y => y.id !== x.id).slice(0, 4))); }

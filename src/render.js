@@ -1,4 +1,4 @@
-import { INFO, FACTS, SISTERS, CATS } from "./data.js";
+import { INFO, FACTS, SISTERS, CATS, GROUPS } from "./data.js";
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const safeUrl = u => { u = String(u || "").trim(); return /^(https?:\/\/|\/(?!\/)|tel:)/i.test(u) ? u : ""; };
 const bn = s => String(s).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
@@ -24,20 +24,20 @@ const social = c => [[c.facebook, FB, "Facebook"], [c.youtube, YT, "YouTube"], [
 export function layout(site, { title, desc, path, image, body, home, type = "website" }) {
   const T = title ? `${title} | হ্যালো নবীগঞ্জ` : "হ্যালো নবীগঞ্জ | প্রাণের শহর নবীগঞ্জ", D = desc || "হবিগঞ্জের নবীগঞ্জ উপজেলার তথ্য, জরুরি নম্বর, খেলাধুলা ও কমিউনিটির খবর এক জায়গায়।";
   const abs = u => /^https?:/.test(u) ? u : "https://hellonabiganj.com" + u;
-  const nav = [["/#tothyo", "নবীগঞ্জ"], ["/community", "কমিউনিটি"], ["/khela", "খেলাধুলা"], ["/#info", "দরকারি তথ্য"], ["/#founder", "আমাদের কথা"]].map(n => `<a href="${n[0]}"${n[0] === path ? ' aria-current="page"' : ""}>${n[1]}</a>`).join("");
+  const nav = [["/#tothyo", "নবীগঞ্জ"], ["/community", "কমিউনিটি"], ["/khela", "খেলাধুলা"], ["/porichiti", "পরিচিতি মুখ"], ["/#info", "দরকারি তথ্য"], ["/#founder", "আমাদের কথা"]].map(n => `<a href="${n[0]}"${n[0] === path ? ' aria-current="page"' : ""}>${n[1]}</a>`).join("");
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(T)}</title><meta name="description" content="${esc(D)}"><link rel="canonical" href="${esc(abs(path))}">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="হ্যালো নবীগঞ্জ"><meta property="og:title" content="${esc(title || T)}"><meta property="og:description" content="${esc(D)}"><meta property="og:url" content="${esc(abs(path))}"><meta property="og:image" content="${esc(abs(image || "/a/og.jpg"))}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/a/anek-bengali.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?v=1"></head><body>
+<link rel="preload" href="/a/anek-bengali.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?v=2"></head><body>
 <a class="skip" href="#main">মূল অংশে যান</a>
 <header class="top"><div class="wrap"><a class="brand" href="/" aria-label="হ্যালো নবীগঞ্জ, প্রথম পাতা"><img src="/a/icon.png" alt="" width="46" height="46"><img class="word" src="/a/word.png" alt="হ্যালো নবীগঞ্জ" width="150" height="33"></a>
 <nav id="nav" aria-label="প্রধান মেনু">${nav}</nav><a class="sos" href="/info/emergency">${ic("phone")}<span>জরুরি নম্বর</span></a><button class="burger" aria-label="মেনু" aria-expanded="false" aria-controls="nav">${ic("menu")}</button></div></header>
 <main id="main">${body}</main>
-<footer class="foot"><div class="wrap"><div class="fbrand"><span class="chip"><img src="/a/icon.png" alt="" width="44" height="44"></span><div><b>হ্যালো নবীগঞ্জ</b><p>খেলা ও কমিউনিটির ঠিকানা</p></div></div>
+<footer class="foot"><div class="wrap"><span class="chip"><img src="/a/icon.png" alt="" width="64" height="64"><img src="/a/word.png" alt="হ্যালো নবীগঞ্জ" width="170" height="38"></span><p>খেলা ও কমিউনিটির ঠিকানা</p>
 <div class="flinks">${nav}<a href="/info/emergency">জরুরি নম্বর</a></div><div class="soc">${social(site.contact)}</div></div>
-<div class="copy"><div class="wrap"><span>© ${bn(new Date().getFullYear())} হ্যালো নবীগঞ্জ</span><span>Developed by <a href="https://www.probashtech.com" target="_blank" rel="noopener">Probash Tech</a></span></div></div></footer>
-<script src="/site.js?v=1" defer></script></body></html>`;
+<div class="copy"><div class="wrap"><span class="dev">Developed by <a href="https://www.probashtech.com" target="_blank" rel="noopener">Probash Tech</a></span><span>© ${bn(new Date().getFullYear())} হ্যালো নবীগঞ্জ</span></div></div></footer>
+<script src="/site.js?v=2" defer></script></body></html>`;
 }
 const thumb = p => p.image ? `<img src="${esc(safeUrl(p.image))}" alt="" loading="lazy">` : `<span class="noimg"><img src="/a/icon.png" alt="" loading="lazy"></span>`;
 const card = p => `<a class="post" href="/post/${p.id}"><div class="ph">${thumb(p)}</div><div class="pt"><h3>${esc(p.title)}</h3><time datetime="${esc(p.date)}">${day(p.date)}</time></div></a>`;
@@ -50,26 +50,49 @@ ${posts.length ? `<div class="posts">${posts.map(card).join("")}</div>` : `<div 
 }
 const slider = (cls, label, items, ms) => `<div class="slider ${cls}" data-ms="${ms}" role="region" aria-roledescription="স্লাইডার" aria-label="${label}"><div class="track">${items.join("")}</div>${items.length > 1 ? `<button class="ar prev" aria-label="আগেরটি">${ic("left")}</button><button class="ar next" aria-label="পরেরটি">${ic("right")}</button><div class="dots"></div>` : ""}</div>`;
 
+const TONES = ["navy", "white", "red", "green"], tone = a => TONES.includes(a.tone) ? a.tone : "navy";
+const adUrl = (site, a) => a.link === "whatsapp" ? wa(site, "হ্যালো নবীগঞ্জ ওয়েবসাইটে বিজ্ঞাপন দিতে চাই।") : safeUrl(a.link);
+function box(site, a, cls) {
+  const img = safeUrl(a?.image), u = a && adUrl(site, a); if (!a || (!a.title && !img)) return "";
+  const inn = `<small>বিজ্ঞাপন</small>${img ? `<img src="${esc(img)}" alt="${esc(a.title || "বিজ্ঞাপন")}">` : ""}${a.title ? `<b>${esc(a.title)}</b>` : ""}${a.text ? `<i>${esc(a.text)}</i>` : ""}`, c = `box ${cls} ${tone(a)}${img && !a.title ? " only" : ""}`;
+  return u ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener sponsored">${inn}</a>` : `<div class="${c}">${inn}</div>`;
+}
+const face = f => { const img = safeUrl(f.photo), u = safeUrl(f.link), inn = `<span class="fp">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<img class="no" src="/a/icon.png" alt="" loading="lazy">`}</span><b>${esc(f.name)}</b><span>${esc(f.role)}</span>${f.org ? `<i>${esc(f.org)}</i>` : ""}${f.paid ? "<small>স্পন্সরড</small>" : ""}`; return u ? `<a class="face" href="${esc(u)}" target="_blank" rel="noopener${f.paid ? " sponsored" : ""}">${inn}</a>` : `<div class="face">${inn}</div>`; };
+const faceCta = site => { const u = wa(site, "হ্যালো নবীগঞ্জের পরিচিতি মুখ বিভাগে নাম যুক্ত করতে চাই।"); return u ? `<a class="btn line" href="${esc(u)}" target="_blank" rel="noopener">পরিচিতি যুক্ত করুন</a>` : ""; };
+export function faces(site) {
+  return layout(site, { path: "/porichiti", title: "পরিচিতি মুখ", desc: "নবীগঞ্জের জনপ্রতিনিধি, ব্যবসায়ী ও গুণী মানুষের পরিচিতি", body: `<div class="wrap page"><nav class="crumb"><a href="/">প্রথম পাতা</a> / পরিচিতি মুখ</nav><div class="ptitle"><h1>পরিচিতি মুখ</h1>${faceCta(site)}</div>
+${site.faces.length ? Object.entries(GROUPS).map(([k, n]) => { const L = site.faces.filter(f => f.group === k); return L.length ? `<section class="fg"><h2>${n}</h2><div class="faces">${L.map(face).join("")}</div></section>` : ""; }).join("") : `<div class="empty"><p>নবীগঞ্জের জনপ্রতিনিধি, ব্যবসায়ী ও গুণী মানুষদের পরিচিতি এখানে থাকবে।</p></div>`}</div>` });
+}
+export const today = () => new Date(Date.now() + 216e5).toISOString().slice(0, 10);
+const evs = (site, cat) => site.events.filter(e => e.on && e.cat === cat && e.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1);
+function evCard(e, pop) {
+  const l = safeUrl(e.link), img = safeUrl(e.image), m = e.cat === "sports", H = pop ? "h2" : "h3";
+  return `<div class="ev ${e.cat}">${img ? `<img src="${esc(img)}" alt="">` : ""}<div class="eb"><span class="live">${m ? "চলমান ম্যাচ" : "আসন্ন প্রোগ্রাম"}</span><${H}>${esc(e.title)}</${H}>
+${m && (e.a || e.b) ? `<div class="score"><div><b>${esc(e.a)}</b><strong>${esc(e.sa) || "–"}</strong></div><em>বনাম</em><div><b>${esc(e.b)}</b><strong>${esc(e.sb) || "–"}</strong></div></div>` : ""}
+<p class="when">${[day(e.date), esc(e.time), esc(e.place)].filter(Boolean).join(", ")}</p>${e.note ? `<p>${esc(e.note).replace(/\n+/g, "<br>")}</p>` : ""}${l ? `<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">${m ? "লাইভ দেখুন" : "বিস্তারিত"}</a>` : ""}</div></div>`;
+}
 export function home(site, posts) {
   const slides = site.slides.filter(s => safeUrl(s.image)).map((s, i) => { const l = safeUrl(s.link), t = i ? "h2" : "h1";
-    return `<div class="slide"><img src="${esc(safeUrl(s.image))}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>${s.title ? `<div class="cap"><div class="wrap"><${t}>${esc(s.title)}</${t}>${s.text ? `<p>${esc(s.text)}</p>` : ""}${l ? `<a class="btn" href="${esc(l)}">বিস্তারিত দেখুন</a>` : ""}</div></div>` : ""}</div>`; });
-  const ads = site.ads.map(a => { const u = a.link === "whatsapp" ? wa(site, "হ্যালো নবীগঞ্জ ওয়েবসাইটে বিজ্ঞাপন দিতে চাই।") : safeUrl(a.link), img = safeUrl(a.image); if (!a.title && !img) return "";
-    const inn = a.title ? `<span class="ad ${["navy", "white", "red", "green"].includes(a.tone) ? a.tone : "navy"}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span><b>${esc(a.title)}</b>${a.text ? `<i>${esc(a.text)}</i>` : ""}</span></span>` : `<span class="ad full"><img src="${esc(img)}" alt="বিজ্ঞাপন" loading="lazy"></span>`;
+    return `<div class="slide"><img src="${esc(safeUrl(s.image))}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>${s.title ? `<div class="cap"><${t}>${esc(s.title)}</${t}>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>` : ""}${l ? `<a class="cover" href="${esc(l)}" aria-label="${esc(s.title || "বিস্তারিত")}"></a>` : ""}</div>`; });
+  const ads = site.ads.map(a => { const u = adUrl(site, a), img = safeUrl(a.image); if (!a.title && !img) return "";
+    const inn = a.title ? `<span class="ad ${tone(a)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span><b>${esc(a.title)}</b>${a.text ? `<i>${esc(a.text)}</i>` : ""}</span></span>` : `<span class="ad full"><img src="${esc(img)}" alt="বিজ্ঞাপন" loading="lazy"></span>`;
     return u ? `<a class="slide" href="${esc(u)}" target="_blank" rel="noopener sponsored">${inn}</a>` : `<div class="slide">${inn}</div>`; }).filter(Boolean);
-  const f = site.founder;
-  return layout(site, { path: "/", home: true, body: `${slides.length ? slider("hero", "নবীগঞ্জের ছবি", slides, 5500) : ""}
-<section class="about" id="tothyo"><div class="wrap"><div class="intro"><h2>আমাদের নবীগঞ্জ</h2><p>সিলেট বিভাগের হবিগঞ্জ জেলার একটি উপজেলা নবীগঞ্জ। নদী, হাওর, টিলা আর চা বাগানের এই জনপদে আছে দেশের সবচেয়ে বড় গ্যাসক্ষেত্র বিবিয়ানা। এখানকার বহু মানুষ আছেন প্রবাসে, কিন্তু মন পড়ে থাকে নবীগঞ্জেই।</p>
+  const f = site.founder, F = site.faces.slice(0, 8), lg = h => SISTERS.map(s => `<a href="${s[3]}" target="_blank" rel="noopener"${h ? ' tabindex="-1"' : ""}><span class="lg"${s[4] ? ` style="background:${s[4]}"` : ""}><img src="${s[2]}" alt="" loading="lazy"></span><b>${s[0]}</b></a>`).join("");
+  return layout(site, { path: "/", home: true, body: `<div class="wrap topg">${slides.length ? slider("hero", "নবীগঞ্জের ছবি", slides, 5000) : ""}${box(site, site.boxTop, "tb")}</div>
+<section class="about" id="tothyo"><div class="wrap"><div class="intro">${box(site, site.boxTop, "mb")}<h2>আমাদের নবীগঞ্জ</h2><p>সিলেট বিভাগের হবিগঞ্জ জেলার একটি উপজেলা নবীগঞ্জ। নদী, হাওর, টিলা আর চা বাগানের এই জনপদে আছে দেশের সবচেয়ে বড় গ্যাসক্ষেত্র বিবিয়ানা। এখানকার বহু মানুষ আছেন প্রবাসে, কিন্তু মন পড়ে থাকে নবীগঞ্জেই।</p>
 <p>উত্তরে দিরাই ও জগন্নাথপুর, দক্ষিণে হবিগঞ্জ সদর ও বাহুবল, পূর্বে মৌলভীবাজার সদর, শ্রীমঙ্গল ও বালাগঞ্জ, পশ্চিমে বানিয়াচং।</p></div>
 <div class="figs"><div class="big"><b>৩,৬৭,৩৮৫</b><span>জন মানুষ, জনশুমারি ২০২২</span></div><div class="big area"><b>৪৩৯.৬১</b><span>বর্গকিলোমিটার আয়তন</span></div><dl>${FACTS.map(x => `<div><dt>${x[1]}</dt><dd>${x[0]}</dd></div>`).join("")}</dl></div></div></section>
 <section class="news" id="hello"><div class="wrap"><div class="sh"><h2>হ্যালো নবীগঞ্জ</h2><p>নবীগঞ্জের ভালো কাজ আর খেলার মাঠের খবর</p></div><div class="lanes">${lane(site, "community", posts.community)}${lane(site, "sports", posts.sports)}</div></div></section>
 ${ads.length ? `<section class="ads" aria-label="বিজ্ঞাপন"><div class="wrap"><span class="tag">বিজ্ঞাপন</span>${slider("adsl", "বিজ্ঞাপন", ads, 4500)}</div></section>` : ""}
-<section class="info" id="info"><div class="wrap"><div class="sh"><h2>দরকারি তথ্য</h2><p>নবীগঞ্জের সব জরুরি তথ্য, এক জায়গায়</p></div><div class="tiles">${INFO.map(x => `<a class="tile ${x.id}" href="/info/${x.id}">${ic(x.icon)}<b>${x.title}</b><span>${x.lead.split("।")[0]}</span></a>`).join("")}</div></div></section>
+<section class="info" id="info"><div class="wrap"><div class="sh"><h2>দরকারি তথ্য</h2><p>নবীগঞ্জের সব জরুরি তথ্য, এক জায়গায়</p></div><div class="tiles">${INFO.map(x => `<a class="tile ${x.id}" href="/info/${x.id}">${ic(x.icon)}<b>${x.title}</b><span>${x.lead.split("।")[0]}</span></a>`).join("")}${box(site, site.boxTile, "tile")}</div></div></section>
+<section class="fsec" id="faces"><div class="wrap"><div class="sh rowh"><div><h2>পরিচিতি মুখ</h2><p>নবীগঞ্জের জনপ্রতিনিধি, ব্যবসায়ী ও গুণী মানুষ</p></div>${F.length ? `<a class="btn line" href="/porichiti">সব দেখুন</a>` : ""}</div>${F.length ? `<div class="faces">${F.map(face).join("")}</div>` : `<div class="empty e2"><p>আপনার নাম, ছবি ও প্রতিষ্ঠানের পরিচিতি এখানে যুক্ত করুন।</p>${faceCta(site)}</div>`}</div></section>
 <section class="founder" id="founder"><div class="wrap"><img src="${esc(safeUrl(f.photo) || "/a/founder.jpg")}" alt="${esc(f.name)}" width="260" height="260" loading="lazy"><div><blockquote>${esc(f.message).replace(/\n+/g, "<br>")}</blockquote><p><b>${esc(f.name)}</b><span>${esc(f.role)}</span></p></div></div></section>
-<section class="sis" id="sister"><div class="wrap"><div class="sh"><h2>আমাদের অন্যান্য প্রতিষ্ঠান</h2></div><div class="sgrid">${SISTERS.map(s => `<a href="${s[3]}" target="_blank" rel="noopener"><span class="lg"${s[4] ? ` style="background:${s[4]}"` : ""}><img src="${s[2]}" alt="" loading="lazy"></span><b>${s[0]}</b><i>${s[1]}</i></a>`).join("")}</div></div></section>` });
+<section class="sis" id="sister"><div class="wrap"><div class="sh"><h2>আমাদের অন্যান্য প্রতিষ্ঠান</h2></div></div><div class="mq"><div class="mt"><div class="ms">${lg()}</div><div class="ms" aria-hidden="true">${lg(1)}</div></div></div></section>` });
 }
 export function category(site, cat, posts, page, more) {
-  const [name, href] = CATS[cat];
+  const [name, href] = CATS[cat], E = page === 1 ? evs(site, cat) : [], e = E[0];
   return layout(site, { path: href, title: name, desc: `নবীগঞ্জের ${name} বিষয়ক খবর`, body: `<div class="wrap page"><nav class="crumb"><a href="/">প্রথম পাতা</a> / ${name}</nav><div class="ptitle"><h1>${name}</h1>${share(site, cat)}</div>
+${E.length ? `<div class="evs">${E.map(x => evCard(x)).join("")}</div>` : ""}${e ? `<dialog class="pop" data-k="${esc(e.title + e.date)}" aria-label="${cat === "sports" ? "চলমান ম্যাচ" : "আসন্ন প্রোগ্রাম"}"><button class="px" aria-label="বন্ধ করুন"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${evCard(e, 1)}</dialog>` : ""}
 ${posts.length ? `<div class="grid">${posts.map(card).join("")}</div>` : `<div class="empty"><p>${EMPTY[cat]}</p></div>`}<div class="pager">${page > 1 ? `<a class="btn line" href="${href}?p=${page - 1}">নতুন খবর</a>` : ""}${more ? `<a class="btn line" href="${href}?p=${page + 1}">আগের খবর</a>` : ""}</div></div>` });
 }
 const ytid = u => (String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
