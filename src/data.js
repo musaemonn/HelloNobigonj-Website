@@ -17,7 +17,7 @@ export const DEFAULTS = {
     name: "মুসা ইমন", role: "প্রতিষ্ঠাতা, হ্যালো নবীগঞ্জ", photo: "/a/founder.jpg",
     message: "নবীগঞ্জ আমার জন্মভূমি, আমার শেকড়। এই এলাকার খেলোয়াড়, মেধাবী মুখ আর ভালো কাজগুলো সবার সামনে তুলে ধরতেই হ্যালো নবীগঞ্জ। দেশে থাকুন বা প্রবাসে, এটা আপনারও ঠিকানা।"
   },
-  contact: { whatsapp: "8801331205412", facebook: "https://www.facebook.com/103622385361017", youtube: "" }
+  contact: { whatsapp: "8801331205412", facebook: "https://www.facebook.com/share/1DCXwubktF/", youtube: "" }
 };
 export const SISTERS = [
   ["হ্যালো প্রবাস", "প্রবাসীদের খবর ও তথ্য", "/a/s-hp.jpg", "https://helloprobash.com"],
