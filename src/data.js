@@ -10,7 +10,7 @@ export const DEFAULTS = {
     { title: "হ্যালো প্রবাস সেবা", text: "প্রবাসীদের দরকারি তথ্য ও সেবার অ্যাপ", image: "/a/s-hps.jpg", link: "https://helloprobashsheba.com", tone: "white" },
     { title: "আপনার ব্যবসার বিজ্ঞাপন দিন", text: "নবীগঞ্জের মানুষের কাছে পৌঁছে যান", image: "", link: "whatsapp", tone: "red" }
   ],
-  boxTop: { title: "আপনার লোগো এখানে", text: "বিজ্ঞাপন দিন", image: "", link: "whatsapp", tone: "red" },
+  boxTop: { title: "আপনার বিজ্ঞাপন এখানে", text: "যোগাযোগ করুন", image: "", link: "whatsapp", tone: "red" },
   boxTile: { title: "আপনার বিজ্ঞাপন দিন", text: "এই বক্সটি আপনার ব্যবসার জন্য", image: "", link: "whatsapp", tone: "navy" },
   faces: [], events: [],
   founder: {
