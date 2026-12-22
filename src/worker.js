@@ -94,10 +94,14 @@ async function api(req, db, path, url) {
 }
 export default { async fetch(req, env) {
   const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "") || "/", db = env.DB;
-  if (url.hostname === "www.hellonabiganj.com") { url.hostname = "hellonabiganj.com"; return Response.redirect(url, 301); }
+  if (url.hostname.endsWith(".hellonabiganj.com")) { // www, পুরোনো admin ও api ঠিকানা
+    if (url.hostname.startsWith("api.")) return new Response("gone", { status: 410 });
+    return Response.redirect("https://hellonabiganj.com" + (url.hostname.startsWith("admin.") ? "/admin/" : url.pathname + url.search), 301);
+  }
   try {
     await init(db);
     if (p.startsWith("/api/")) return await api(req, db, p.slice(5), url);
+    if (/^\/(a|admin)(\/|$)|\.\w+$/.test(url.pathname) && !["/robots.txt", "/sitemap.xml"].includes(p)) return env.ASSETS.fetch(req);
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /admin/\nSitemap: https://hellonabiganj.com/sitemap.xml\n");
     if (p === "/sitemap.xml") {
       const ps = (await db.prepare("SELECT id FROM posts WHERE published=1 ORDER BY id DESC LIMIT 2000").all()).results;
