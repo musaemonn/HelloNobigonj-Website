@@ -1,5 +1,5 @@
 const SETUP_HASH = "19c914ce4f2ac98c348f68446c41ed4b31083a806dda749062e107b6b87e4f2c"; // একবার ব্যবহারযোগ্য সেটআপ লিংকের হ্যাশ
-import { DEFAULTS, INFO, CATS, GROUPS } from "./data.js";
+import { DEFAULTS, INFO, CATS, GROUPS, PAGES } from "./data.js";
 import * as R from "./render.js";
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)",
@@ -7,6 +7,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, cat TEXT, title TEXT, body TEXT, image TEXT, video TEXT, date TEXT, published INTEGER DEFAULT 1, created TEXT)",
   "CREATE INDEX IF NOT EXISTS ip ON posts (cat, published, date)",
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER)",
+  "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, reach TEXT, topic TEXT, msg TEXT, created TEXT)",
   "CREATE TABLE IF NOT EXISTS tries (ip TEXT, t INTEGER)"
 ];
 let ready;
@@ -41,6 +42,15 @@ async function api(req, db, path, url) {
   const login = async () => { const t = rand(32); await db.batch([db.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()), db.prepare("INSERT INTO sessions VALUES (?,?)").bind(await sha(t), Date.now() + 30 * 864e5)]); return J({ ok: true }, 200, setCookie(t, 30 * 86400)); };
   const savePw = async pw => { const s = rand(16); await put(db, "pw", s + ":" + await hashPw(pw, s)); await db.prepare("DELETE FROM sessions").run(); };
 
+  if (path === "contact" && m === "POST") {
+    if (d.website) return J({ ok: true });
+    const v = [str(d.name, 80), str(d.reach, 120), str(d.topic, 40), str(d.msg, 2000)]; if (!v[0] || !v[1] || !v[3]) return J({ error: "সব ঘর পূরণ করুন।" }, 400);
+    const ip = "c:" + (req.headers.get("cf-connecting-ip") || "x"), t = Date.now();
+    await db.prepare("DELETE FROM tries WHERE t<?").bind(t - 9e5).run();
+    if ((await db.prepare("SELECT COUNT(*) n FROM tries WHERE ip=?").bind(ip).first()).n >= 4) return J({ error: "একটু পরে আবার চেষ্টা করুন।" }, 429);
+    await db.batch([db.prepare("INSERT INTO tries VALUES (?,?)").bind(ip, t), db.prepare("INSERT INTO messages (name,reach,topic,msg,created) VALUES (?,?,?,?,?)").bind(...v, new Date(t + 216e5).toISOString().slice(0, 16).replace("T", " "))]);
+    return J({ ok: true });
+  }
   if (path === "status") return J({ setup: !await get(db, "pw"), logged: !!logged });
   if ((path === "login" || path === "setup") && m === "POST") {
     const ip = req.headers.get("cf-connecting-ip") || "x", t = Date.now();
@@ -81,6 +91,8 @@ async function api(req, db, path, url) {
       await put(db, "site", JSON.stringify(s)); return J({ ok: true });
     }
   }
+  if (path === "messages" && m === "GET") return J((await db.prepare("SELECT * FROM messages ORDER BY id DESC LIMIT 200").all()).results);
+  const mid = path.match(/^messages\/(\d+)$/)?.[1]; if (mid && m === "DELETE") { await db.prepare("DELETE FROM messages WHERE id=?").bind(mid).run(); return J({ ok: true }); }
   if (path === "posts" && m === "GET") return J((await db.prepare("SELECT * FROM posts ORDER BY date DESC, id DESC LIMIT 300").all()).results);
   const pid = path.match(/^posts\/(\d+)$/)?.[1];
   if ((path === "posts" && m === "POST") || (pid && m === "PUT")) {
@@ -105,13 +117,15 @@ export default { async fetch(req, env) {
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /admin/\nSitemap: https://hellonabiganj.com/sitemap.xml\n");
     if (p === "/sitemap.xml") {
       const ps = (await db.prepare("SELECT id FROM posts WHERE published=1 ORDER BY id DESC LIMIT 2000").all()).results;
-      const u = ["/", "/community", "/khela", "/porichiti", ...INFO.map(i => "/info/" + i.id), ...ps.map(x => "/post/" + x.id)];
+      const u = ["/", "/community", "/khela", "/porichiti", "/about", "/contact", "/privacy", "/terms", ...INFO.map(i => "/info/" + i.id), ...ps.map(x => "/post/" + x.id)];
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u.map(x => `<url><loc>https://hellonabiganj.com${x}</loc></url>`).join("")}</urlset>`, { headers: { "content-type": "application/xml" } });
     }
     const s = await site(db);
     if (p === "/") { const [c, k] = await Promise.all([list(db, "community", 4), list(db, "sports", 4)]); return H(R.home(s, { community: c, sports: k })); }
     const cat = Object.keys(CATS).find(k => CATS[k][1] === p);
     if (cat) { const g = Math.min(500, Math.max(1, parseInt(url.searchParams.get("p")) || 1)), r = await list(db, cat, 13, (g - 1) * 12); return H(R.category(s, cat, r.slice(0, 12), g, r.length > 12)); }
+    if (p === "/contact") return H(R.contact(s));
+    if (Object.hasOwn(PAGES, p.slice(1))) return H(R.page(s, p.slice(1)));
     if (p === "/porichiti") return H(R.faces(s));
     const inf = INFO.find(i => p === "/info/" + i.id); if (inf) return H(R.info(s, inf));
     const id = p.match(/^\/post\/(\d+)$/)?.[1];
