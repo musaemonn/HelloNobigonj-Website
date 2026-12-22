@@ -1,0 +1,12 @@
+(()=>{const b=document.querySelector(".burger"),n=document.getElementById("nav");
+const tog=o=>{n.classList.toggle("open",o);b.setAttribute("aria-expanded",o)};b.onclick=()=>tog(!n.classList.contains("open"));n.onclick=e=>e.target.closest("a")&&tog(false);
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+document.querySelectorAll(".slider").forEach(s=>{const t=s.querySelector(".track"),N=t.children.length;if(N<2)return;const d=s.querySelector(".dots");let i=0,tm,hold=false;
+const btn=[...t.children].map((_,k)=>{const x=document.createElement("button");x.setAttribute("aria-label","স্লাইড "+(k+1));x.onclick=()=>{go(k);play()};d.append(x);return x});
+const mark=()=>btn.forEach((x,k)=>x.setAttribute("aria-current",k===i));
+const go=k=>{i=(k+N)%N;t.scrollTo({left:i*t.clientWidth,behavior:calm?"auto":"smooth"});mark()};
+const play=()=>{clearInterval(tm);if(!calm&&!hold)tm=setInterval(()=>document.hidden||go(i+1),+s.dataset.ms)};
+s.querySelector(".prev").onclick=()=>{go(i-1);play()};s.querySelector(".next").onclick=()=>{go(i+1);play()};
+let st;t.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{i=Math.round(t.scrollLeft/t.clientWidth);mark()},90)},{passive:true});
+const h=v=>()=>{hold=v;play()};s.addEventListener("mouseenter",h(true));s.addEventListener("mouseleave",h(false));s.addEventListener("focusin",e=>e.target.matches(":focus-visible")&&h(true)());s.addEventListener("focusout",h(false));t.addEventListener("touchstart",()=>clearInterval(tm),{passive:true});t.addEventListener("touchend",play);
+addEventListener("resize",()=>t.scrollTo({left:i*t.clientWidth}));mark();play()})})();
